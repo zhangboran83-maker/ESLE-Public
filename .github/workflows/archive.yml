@@ -1,0 +1,35 @@
+name: Archive ESLE disclosure
+on:
+  push:
+    branches: [main]
+    paths: ['records/*.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: archive-public
+  cancel-in-progress: false
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Publish new records as immutable attachments
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for file in records/*.json; do
+            tag="$(basename "$file" .json)"
+            [[ "$tag" =~ ^[0-9]{8}T[0-9]{6}-[a-f0-9]{12}$ ]] || exit 1
+            if git rev-parse --verify --quiet "refs/tags/$tag" >/dev/null; then continue; fi
+            hash=$(sha256sum "$file" | cut -d' ' -f1)
+            [[ "$tag" == *"-${hash:0:12}" ]] || exit 1
+            sha="$(git log -1 --format=%H -- "$file")"
+            gh release create "$tag" "$file" --target "$sha" --title "ESLE 模拟仓 · $tag" --notes "原始快照 SHA-256 $hash"
+          done
