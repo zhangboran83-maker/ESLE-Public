@@ -1,0 +1,91 @@
+---
+layout: null
+---
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESLE · 模拟组合公开账本</title>
+<meta name="description" content="按发布时间查阅 ESLE 模拟组合的净值、持仓、确认与成交记录。">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:#142d36;font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}a{color:#096e69;text-decoration:none}a:hover{text-decoration:underline}button,select,input{cursor:pointer;font:inherit;color:inherit;background:#fff;border:1px solid #dce3e5;border-radius:7px;padding:7px 12px}button:hover{background:#edf7f5}main,header>div,footer{width:min(1140px,94%);margin:auto}header{background:#102e39;color:#e8f5f4}header>div,.row,nav,.brand,.tabs,.strip,.legend,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-size:20px;letter-spacing:2px;font-weight:750}.brand small{letter-spacing:1px;color:#aec8cc;font-weight:500;font-size:13px}.brand i{display:inline-flex;gap:3px;align-items:end}.brand b{width:5px;background:#59d2b3;border-radius:2px;height:13px}.brand b:nth-child(2){height:22px}.brand b:last-child{height:17px}header>div{padding:17px 0}nav a{color:#d7e9eb;font-size:13px}nav{gap:22px}h1,h2,p{margin:0}h1{font-size:clamp(23px,4vw,31px);letter-spacing:-1px}h2{font-size:18px}.intro{margin:27px 0 18px}.sub,small,footer{color:#536d75;font-size:13px}.eyebrow{font-weight:650;color:#117468;font-size:12px;letter-spacing:1.5px}.card{background:#fff;border:1px solid #dfe7e8;border-radius:13px;margin:14px auto;overflow:hidden;box-shadow:0 3px 8px #122c3503}.pad{padding:21px 24px}.metrics{display:grid;grid-template-columns:repeat(5,1fr);padding:20px 0}.metrics>div{padding:0 22px;border-right:1px solid #edf1f2}.metrics>div:last-child{border:0}.num{font-size:clamp(20px,2.5vw,29px);font-weight:670;letter-spacing:-.6px;line-height:1.45}.pos{color:#b34230}.neg{color:#047569}.strip{background:#e6f2ef;border:1px solid #d2e9e5;border-radius:9px;padding:12px 18px;color:#235952;font-size:13px}.strip a{font-weight:640}.tabs,.legend,.actions{justify-content:flex-start;gap:6px}.tabs button{border:0;background:none;padding:6px 11px;font-size:13px}.tabs button.active{background:#153f4b;color:white}.legend{gap:18px;margin:16px 0 6px;font-size:13px}.legend i{height:3px;display:inline-block;width:17px;margin-right:6px;vertical-align:middle;border-radius:3px}.plot{position:relative;touch-action:pan-y}.plot svg{display:block;width:100%;height:260px}.tip{position:absolute;background:#102e39;color:#fff;font-size:12px;pointer-events:none;top:5px;white-space:pre-line;padding:11px 14px;border-radius:7px;z-index:1}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{text-align:right;padding:12px 17px;border-bottom:1px solid #edf1f2}td:first-child,th:first-child{text-align:left;padding-left:23px}td:last-child,th:last-child{padding-right:23px}th{font-weight:500;font-size:12px;background:#f6f9f9;color:#516a75}td{font-weight:520}td small{display:block;font-size:11px;font-weight:400}.bar{display:inline-block;background:#e6edee;height:6px;border-radius:4px;width:60px;margin-right:9px;text-align:left;vertical-align:middle;overflow:hidden}.bar i{display:block;background:#148679;height:100%}.flag{color:#835815;background:#faf0dc;border-radius:4px;padding:3px 7px;font-size:12px}.note{padding:14px 23px}.groups{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}.groups>.card{margin:0;width:100%}summary{font-weight:650;cursor:pointer}details p{margin-top:10px}.actions{gap:16px}.warn{font-size:12px;color:#90631e}footer{padding:10px 0 32px}#date{max-width:100%}#search{width:165px;cursor:text}.status{font-size:12px;color:#2b6457}#err{color:#b34230}.tag{background:#e9f6f3;color:#146961;border-radius:4px;padding:3px 7px;font-size:12px}#contents[hidden]{display:none}
+@media(max-width:800px){.metrics{grid-template-columns:repeat(3,1fr);row-gap:16px;padding:16px 0}.metrics>div{padding:0 12px}.pad{padding:15px}.groups{display:block}.groups>.card{margin:14px 0}.brand small{display:none}.intro{margin:19px 0 14px}nav{gap:13px}.legend{gap:11px}.tabs{gap:1px}.tabs button{padding:6px 8px}td,th{padding:10px 12px}.plot svg{height:220px}.metrics .sub{font-size:12px}.strip{padding:12px}.card{margin:11px 0}.note{padding:12px 15px}#date{font-size:13px}.actions{gap:10px}}
+</style></head>
+<body><header><div><div class="brand"><i><b></b><b></b><b></b></i>ESLE <small>模拟组合公开账本</small></div><nav><a href="#book">交易与持仓</a><a href="#about">统计口径</a><a href="https://github.com/zhangboran83-maker/ESLE-Public/releases">原始存档 ↗</a></nav></div></header>
+<main><div class="row intro"><div><div class="eyebrow">PAPER PORTFOLIO　/　ESLE</div><h1>模拟组合表现</h1><p class="sub" id="asof">正在读取公开快照…</p></div>
+<label class="sub">查阅版本　<select id="date"></select></label></div><p id="err" role="alert"></p>
+<div id="contents" hidden>
+<div class="strip"><div><strong id="origin"></strong><span id="stamp"></span></div><div class="actions"><a id="raw">下载快照</a><a id="release">核对发布时间 ↗</a></div></div>
+<div class="card metrics" id="metrics"></div>
+<section class="card pad"><div class="row"><h2>累计收益对比</h2><div id="ranges" class="tabs"><button data-range="21">近一月</button><button data-range="63">近三月</button><button data-range="0" class="active">全部</button></div></div>
+<div id="legend" class="legend"></div><div class="plot" id="plot"><svg id="chart" role="img" aria-label="组合与两个指数的累计收益率折线图"></svg><div id="tip" class="tip" hidden></div></div><p class="sub" id="chartnote"></p></section>
+<section id="book" class="card"><div class="row pad"><div class="tabs" id="modes"><button data-tab="holdings" class="active">当前持仓</button><button data-tab="fills">模拟成交</button><button data-tab="orders">交易确认</button><button data-tab="closed">已清仓</button></div><input id="search" type="search" placeholder="搜索代码或简称" aria-label="搜索代码或简称"></div><div class="scroll" id="table"></div><p id="tableNote" class="sub note"></p></section>
+<div class="groups"><section class="card"><h2 class="pad">分期收益</h2><div id="period" class="scroll"></div></section><section class="card pad"><h2>如何查验一笔交易</h2><p class="sub" style="margin-top:12px">在「交易确认」中找到股票，切换右上角的历史版本，核对成交前是否已有待执行记录。再对照「模拟成交」里的交易日和入账时间。</p><p class="sub" style="margin-top:10px">GitHub Release 的发布时间可由第三方查验。若确认和成交在同一批公开，或先成交后补录，不能据此证明事前披露。下载附件后可比对 SHA-256。</p><div id="hash" style="overflow-wrap:anywhere;margin-top:10px" class="status"></div></section></div>
+<details class="card pad" id="about" open><summary>数据来源与统计口径</summary>
+<p>仅含 ESLE 主模拟账户，时间均为北京时间。历史补录与后续记录按首次采集时点区分。成交日取自模拟账本，确认与入账时间可能跨日。止损指令由系统生成。活动记录按采集批次发布，离线时会延迟。</p>
+<p>初始净值 1.0000。按日连乘剔除日末外部资金变动的收益，计入交易费用与借款利息。年化按实际区间天数折算，短期年化波动大。最大回撤按日净值相对历史高点计算。月、年按区间首日前一个交易日净值起算，首期从初始值起算。</p>
+<p>持仓成本和成交价格按模拟账本原币每股价格列示。盈亏按人民币、含交易费计算。仓位为市值占净资产比例，可能超过 100%。缺少有效行情时沿用账本估算，缺价不展示个股收益。行情日期可能因市场时差而不同。</p>
+<p>沪深300、中证500采用腾讯行情价格指数收盘值，按同一基日归一化，无数据时断线。原始成交、持仓和净值由本机模拟系统提供。页面核对文件摘要，发布记录以 GitHub 原始附件为准。</p></details>
+</div></main><footer>ESLE　·　模拟交易研究记录，未经独立审计，不代表券商实盘或未来回报，不构成投资建议。</footer><script>
+const files=[{% for f in site.static_files %}{% if f.extname == '.json' and f.path contains '/records/' %}{{ f.basename | jsonify }},{% endif %}{% endfor %}].filter(x=>/^\d{8}T\d{6}-[a-f0-9]{12}$/.test(x)).sort().reverse();
+const $=id=>document.getElementById(id),repo='https://github.com/zhangboran83-maker/ESLE-Public',pct=(n,signed=true)=>n==null?'—':(n>0&&signed?'+':'')+(100*n).toFixed(2)+'%',color=n=>n>0?'pos':n<0?'neg':'',num=n=>n==null?'—':n.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:5}),esc=x=>String(x).replace(/[&<>"']/g,s=>'&#'+s.charCodeAt(0)+';'),time=s=>s?esc(s.slice(0,19).replace('T',' ')):'—',sign=n=>'<span class="'+color(n)+'">'+pct(n)+'</span>';
+const lines=[['nav','模拟组合','#047c71'],['sh000300','沪深300','#4e76c1'],['sh000905','中证500','#c38c38']];
+let data,range=0,mode='holdings',serial=0;
+function table(keys,rows){return '<table><thead><tr>'+keys.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+function metric(title,value,c=''){return '<div><div class="sub">'+title+'</div><div class="num '+c+'">'+value+'</div></div>'}
+function stats(){
+ let series=data.curve,start=series[0],last=series.at(-1),days=(Date.parse(last.date)-Date.parse(start.date))/86400000;
+ let peak=1,dd=0;for(let r of series){peak=Math.max(peak,r.nav);dd=Math.min(dd,r.nav/peak-1)}
+ let ann=days>0?last.nav**(365/days)-1:null;
+ $('metrics').innerHTML=metric('单位净值',last.nav.toFixed(4))+metric('累计收益',pct(last.nav-1),color(last.nav-1))+metric('年化收益 · 折算',pct(ann),color(ann))+metric('最大回撤',pct(dd))+metric('总仓位',pct(data.holdings.reduce((s,x)=>s+x.weight,0),false));
+ let total={};for(let k of [4,7]){let prev=1;for(let x of series){let label=x.date.slice(0,k);if(!total[label])total[label]={base:prev};total[label].last=x;prev=x.nav}}
+ $('period').innerHTML=table(['区间','模拟组合','沪深300','中证500'],Object.keys(total).sort().reverse().map(label=>{let p=total[label],base=series.filter(r=>r.date.slice(0,label.length)<label).at(-1);return [label+(label.length===4?' 年度':''),...lines.map(([key])=>sign(p.last[key]&&(!base||base[key])?p.last[key]/(base?base[key]:1)-1:null))]}))
+}
+function plot(){
+ if(!data)return;
+ const s=range?data.curve.slice(-(range+1)):data.curve,n=s.length,w=$('plot').clientWidth,h=$('chart').clientHeight,l=52,r=w-18,b=h-32,t=16;
+ let series=lines.map(([key])=>s.map(x=>x[key]&&s[0][key]?x[key]/s[0][key]-1:null)),flat=series.flat().filter(x=>x!=null),hi=Math.max(.01,...flat),lo=Math.min(-.01,...flat),dx=i=>l+(r-l)*i/Math.max(1,n-1),dy=v=>b-(b-t)*(v-lo)/(hi-lo);
+ $('legend').innerHTML=lines.map(([,name,c],j)=>'<span><i style="background:'+c+'"></i>'+name+'　<b>'+pct(series[j].at(-1))+'</b></span>').join('');
+ let html='';for(let i=0;i<=4;i++){let v=lo+(hi-lo)*i/4,y=dy(v);html+='<path stroke="#e6eced" d="M'+l+' '+y+'H'+r+'"/><text x="0" y="'+(y+4)+'">'+(v*100).toFixed(1)+'%</text>'}
+ let ticks=w<500?3:6;for(let i of new Set(Array.from({length:ticks},(_,i)=>Math.round(i*(n-1)/(ticks-1)))))html+='<text text-anchor="middle" x="'+dx(i)+'" y="'+(h-5)+'">'+esc(s[i].date.slice(5))+'</text>';
+ html+='<path stroke="#9ab0b8" stroke-dasharray="4 4" d="M'+l+' '+dy(0)+'H'+r+'"/>';
+ for(let j of [2,1,0]){let v=series[j];html+='<path stroke="'+lines[j][2]+'" stroke-width="'+(j?1.8:2.8)+'" stroke-linejoin="round" fill="none" d="'+v.map((p,i)=>p==null?'':(v[i-1]==null?'M':'L')+dx(i)+' '+dy(p)).join(' ')+'"/>';if(v.at(-1)!=null)html+='<circle cx="'+dx(n-1)+'" cy="'+dy(v.at(-1))+'" r="3.4" fill="'+lines[j][2]+'"/>'}
+ s.forEach((x,i)=>{if(x.estimated)html+='<circle cx="'+dx(i)+'" cy="'+dy(series[0][i])+'" fill="#fff" stroke="#047c71" stroke-width="1.5" r="3"/>'});
+ $('chart').innerHTML='<g font-size="11" fill="#637c85">'+html+'<path id="cursor" stroke="#748e96"/></g>';
+ $('chartnote').textContent=s[0].date+' 至 '+s.at(-1).date+' · 区间起点归零 · 空心点为持仓估价日，共 '+s.filter(x=>x.estimated).length+' 日。';
+ $('chart').onpointermove=e=>{let i=Math.max(0,Math.min(n-1,Math.round((e.clientX-$('chart').getBoundingClientRect().left-l)/(r-l)*(n-1))));$('cursor').setAttribute('d','M'+dx(i)+' '+t+'V'+b);$('tip').textContent=s[i].date+'\n'+lines.map((x,j)=>x[1]+'  '+pct(series[j][i])).join('\n')+(s[i].estimated?'\n成本估价 '+s[i].estimated+' 只':'');$('tip').hidden=false;$('tip').style.left=Math.max(0,Math.min(w-$('tip').offsetWidth,dx(i)+(dx(i)>w/2?-$('tip').offsetWidth-8:9)))+'px'};
+ $('chart').onpointerleave=()=>{$('tip').hidden=true;$('cursor').setAttribute('d','')};
+}
+function listing(){
+ let q=$('search').value.trim().toUpperCase(),items=[...data[mode==='closed'?'fills':mode]].filter(x=>(x.code+x.name).toUpperCase().includes(q));
+ if(mode==='closed')items=items.filter(x=>x.side==='sell');
+ if(mode!=='holdings')items.reverse();
+ let stock=x=>esc(x.name)+'<small>'+esc(x.code)+'</small>',side=x=>x.side==='buy'?'买入':x.automatic?'止损卖出':'卖出',origin=x=>x.at<=data.firstCapture?'<span class="flag">历史补录</span>':'<span class="tag">上线后采集</span>';
+ let heads,rows;
+ if(mode==='holdings'){heads=['证券 / 代码','买入日','币种','每股成本','收盘价','行情日','浮动收益','占净资产'];rows=items.map(x=>[stock(x),esc(x.since),esc(x.currency),num(x.cost),num(x.mark),esc(x.quoteDate||'估算'),sign(x.gain),'<span class="bar"><i style="width:'+Math.min(100,x.weight*600)+'%"></i></span>'+pct(x.weight,false)])}
+ else if(mode==='orders'){heads=['证券 / 代码','方向','指令生成时间','状态','状态更新时间','来源'];rows=items.map(x=>[stock(x),side(x),time(x.at),({approved:'待执行',cancelled:'已取消',executed:'已执行'})[x.status],time(x.updated),origin(x)])}
+ else {heads=['证券 / 代码','交易日','方向','指令时间','模拟成交价','入账时间','持有天数','已实现收益','来源'];rows=items.map(x=>[stock(x),esc(x.date),side(x),time(x.confirmed),num(x.price)+' '+esc(x.currency),time(x.at),x.days??'—',sign(x.gain),origin(x)])}
+ $('table').innerHTML=rows.length?table(heads,rows):'<div class="pad">没有符合条件的记录</div>';
+ $('tableNote').textContent='共 '+rows.length+' 条 · '+(mode==='holdings'?'持仓按权重排序，价格保留原币，收益按人民币计算。':'指令和成交分别记录。仅凭系统时间无法证明事前公开，需查看原始发布版本。');
+}
+async function render(){
+ let tag=$('date').value,seq=++serial;$('contents').hidden=true;$('err').textContent='';
+ try{
+ if(!tag)throw Error('暂无可查阅快照');
+ let path='records/'+tag+'.json',response=await fetch(path);
+ if(!response.ok)throw Error('快照加载失败');
+ let buf=await response.arrayBuffer(),hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),b=>b.toString(16).padStart(2,'0')).join('');
+ if(!tag.endsWith(hash.slice(0,12)))throw Error('快照摘要与归档文件名不符，暂停展示');
+ if(seq!==serial)return;
+ data=JSON.parse(new TextDecoder().decode(buf));$('contents').hidden=false;
+ $('raw').href=path;$('raw').download=tag+'.json';$('release').href=repo+'/releases/tag/'+tag;
+ $('origin').textContent=data.initial?'首次披露 · 历史补录':'增量披露 · 含补录历史';
+ $('stamp').textContent='　采集于 '+time(data.captured)+'（北京时间）';
+ $('hash').textContent='文件名摘要已核对 · SHA-256  '+hash;
+ $('asof').textContent='账本日期 '+data.date+'　·　'+(data.closeReport?'晚报已生成':'晚报前快照')+'　·　'+data.holdings.length+' 只持仓　·　'+data.fills.length+' 笔累计成交';
+ stats();listing();plot();
+ }catch(e){$('err').textContent=e.message;$('asof').textContent='请通过原始存档查询'}
+}
+for(let tag of files){let s=tag.split('-')[0];$('date').add(new Option(s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6,8)+' '+s.slice(9,11)+':'+s.slice(11,13)+':'+s.slice(13,15),tag))}
+$('date').onchange=render;$('search').oninput=()=>{if(data)listing()};
+for(let id of ['ranges','modes'])$(id).onclick=e=>{let el=e.target.closest('button');if(!el)return;$(id).querySelector('.active').classList.remove('active');el.classList.add('active');if(id==='ranges'){range=+el.dataset.range;plot()}else{mode=el.dataset.tab;listing()}};
+window.onresize=plot;render();
+</script></body></html>
