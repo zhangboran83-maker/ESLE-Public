@@ -22,6 +22,11 @@ layout: null
 <p id="err" role="alert"></p>
 <div id="contents" hidden>
 <div class="strip"><div><strong id="origin"></strong><span id="stamp"></span></div><div class="actions"><a id="raw">下载快照</a><a id="release">核对发布时间 ↗</a></div></div>
+<section class="card pad" aria-labelledby="daily-title">
+<div class="row"><h2 id="daily-title">当日交易</h2><label>成交日　<select id="tradeDay" aria-label="选择成交日"></select></label></div>
+<p id="dayTotals" aria-live="polite"></p><div class="scroll" id="dayRows"></div>
+<p class="sub">仅统计 ESLE 主模拟仓，按模拟成交日汇总。提醒、待执行指令及其他组合的交易均不计入。入账时间可能晚于成交日。</p>
+</section>
 <div class="card metrics" id="metrics"></div>
 <p class="sub nav-reading">指数初始净值为 1.0000，记录模拟组合的累计表现。例如，净值 1.1000 代表自起点以来累计上涨 10%。</p>
 <section class="card pad"><div class="row"><h2>累计收益对比</h2><div id="ranges" class="tabs"><button data-range="21">近一月</button><button data-range="63">近三月</button><button data-range="0" class="active">全部</button></div></div>
@@ -75,6 +80,18 @@ function listing(){
  $('table').innerHTML=rows.length?table(heads,rows):'<div class="pad">没有符合条件的记录</div>';
  $('tableNote').textContent='共 '+rows.length+' 条 · '+(mode==='holdings'?'持仓按权重排序，价格保留原币，收益按人民币计算。':'指令和成交分别记录。仅凭系统时间无法证明事前公开，需查看原始发布版本。');
 }
+function daily(){
+ const date=$('tradeDay').value, fills=data.fills.filter(x=>x.date===date);
+ const count=side=>fills.filter(x=>x.side===side).length;
+ $('dayTotals').textContent=date+'　买入 '+count('buy')+' 笔　卖出 '+count('sell')+' 笔'+(fills.length?'':date===data.date&&!data.closeReport?'　截至这次快照暂无成交':'　当日无成交');
+ $('dayRows').innerHTML=fills.length?table(['证券 / 代码','方向','模拟成交价','指令时间','入账时间'],fills.map(x=>[esc(x.name)+'<small>'+esc(x.code)+'</small>',x.side==='buy'?'买入':x.automatic?'止损卖出':'卖出',num(x.price)+' '+esc(x.currency),time(x.confirmed),time(x.at)])):'';
+}
+function prepareDaily(){
+ const days=new Set([data.date,...data.curve.map(x=>x.date),...data.fills.map(x=>x.date)]);
+ const pick=$('tradeDay');
+ pick.replaceChildren(...[...days].filter(d=>d&&d<=data.date).sort().reverse().map(d=>new Option(d,d)));
+ pick.value=data.date;pick.onchange=daily;daily();
+}
 async function render(){
  let tag=$('date').value,seq=++serial;$('contents').hidden=true;$('err').textContent='';
  try{
@@ -90,7 +107,7 @@ async function render(){
  $('stamp').textContent='　采集于 '+time(data.captured)+'（北京时间）';
  $('hash').textContent='文件名摘要已核对 · SHA-256  '+hash;
  $('asof').textContent='账本日期 '+data.date+'　·　'+(data.closeReport?'晚报已生成':'晚报前快照')+'　·　'+data.holdings.length+' 只持仓　·　'+data.fills.length+' 笔累计成交';
- stats();listing();plot();
+ prepareDaily();stats();listing();plot();
  }catch(e){$('err').textContent=e.message;$('asof').textContent='请通过原始存档查询'}
 }
 for(let tag of files){let s=tag.split('-')[0];$('date').add(new Option(s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6,8)+' '+s.slice(9,11)+':'+s.slice(11,13)+':'+s.slice(13,15),tag))}
